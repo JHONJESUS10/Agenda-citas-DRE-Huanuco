@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consulta de Cita - Sistema de Citas</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome (opcional) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Tu CSS personalizado (opcional) -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Estilos para sticky footer -->
+  <style>
+    /* Conviertes body en flex-container vertical, ocupando el alto completo de la pantalla */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0; /* Quita espacios por defecto del body */
+      background-color: #ffffff; /* Ajusta si deseas otro color de fondo */
+    }
+    /* El contenedor principal (aquí lo hacemos <main>) ocupará todo el espacio disponible */
+    main {
+      flex: 1 0 auto;
+    }
+    /* El footer no se encogerá y se ubicará al final */
+    footer {
+      flex-shrink: 0;
+      background-color: #3090a1; /* El color que usas en tu ejemplo */
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar (sin cambios) -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html">Sistema de Citas</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Inicio</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="create.html">Registrar Cita</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenido principal envuelto en <main> -->
+  <main>
+    <div class="container my-5">
+      <h1 class="mb-4">Consulta tu Cita</h1>
+      <div id="mensaje"></div>
+
+      <div class="form-container">
+        <!-- Formulario de consulta -->
+        <form id="formConsulta" class="mb-3">
+          <label for="dniConsulta" class="form-label">Ingresa tu DNI:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+            <input type="text" class="form-control" id="dniConsulta" name="dni" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-3">
+            <i class="fas fa-search"></i> Buscar Cita
+          </button>
+        </form>
+      </div>
+
+      <!-- Resultado de la consulta -->
+      <div id="resultado" class="resultado-container mt-3" style="display: none;">
+        <!-- Se llenará dinámicamente con JavaScript -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer pegado abajo -->
+  <footer>
+    <p>&copy; 2025 DRE Huánuco. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script inline para manejar la consulta -->
+  <script>
+    const formConsulta = document.getElementById('formConsulta');
+    const resultadoDiv = document.getElementById('resultado');
+    const mensajeDiv = document.getElementById('mensaje');
+
+    formConsulta.addEventListener('submit', function(e) {
+      e.preventDefault();
+      // Limpiamos el contenido previo
+      resultadoDiv.style.display = 'none';
+      mensajeDiv.innerHTML = '';
+
+      const formData = new FormData(formConsulta);
+      const boton = formConsulta.querySelector('button');
+      boton.disabled = true;
+      boton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Buscando...';
+
+      fetch('consulta.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Error en la respuesta');
+        return response.json();
+      })
+      .then(data => {
+        if (data.success) {
+          // Mostrar datos en tarjeta
+          resultadoDiv.style.display = 'block';
+          resultadoDiv.innerHTML = `
+            <div class="form-container">
+              <h3><i class="fas fa-calendar-check"></i> Cita Registrada</h3>
+              <p><strong>DNI:</strong> ${data.data.dni}</p>
+              <p><strong>Nombre:</strong> ${data.data.nombre}</p>
+              <p><strong>Fecha:</strong> ${new Date(data.data.fecha).toLocaleDateString()}</p>
+              <p><strong>Hora:</strong> ${data.data.hora.slice(0, 5)}</p>
+            </div>
+          `;
+        } else {
+          // Mostrar mensaje de no encontrado
+          resultadoDiv.style.display = 'block';
+          resultadoDiv.innerHTML = `
+            <div class="alert alert-warning text-center">
+              <h5>⚠️ No se encontraron citas</h5>
+              <p>El DNI ingresado no tiene citas registradas.</p>
+            </div>
+          `;
+        }
+      })
+      .catch(error => {
+        mensajeDiv.innerHTML = '<div class="alert alert-danger">❌ Error en la consulta</div>';
+      })
+      .finally(() => {
+        boton.disabled = false;
+        boton.innerHTML = '<i class="fas fa-search"></i> Buscar Cita';
+      });
+    });
+  </script>
+</body>
+</html>

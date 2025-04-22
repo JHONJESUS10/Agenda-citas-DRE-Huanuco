@@ -1,0 +1,19 @@
+{
+    "name": "infopract-2/agenda-citas",
+    "description": "agenda-citas/agenda-citas",
+    "require-dev": {
+        "phpoffice/phpspreadsheet": "^4.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Infopract2\\AgendaCitas\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Johann3421",
+            "email": "1355430@senati.pe"
+        }
+    ],
+    "require": {}
+}

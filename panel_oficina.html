@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sistema de Citas</title>
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Font Awesome (para iconos) -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+  />
+  <!-- Tu CSS (opcional) -->
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Estilo para el calendario con borde rojo */
+    #calendarioFiltrado {
+      border: 2px solid red;
+      border-radius: 4px;
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar con opción para cambiar contraseña -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="fas fa-calendar-check"></i> Sistema de Citas
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <!-- Menú de opciones -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <!-- Botón para abrir el modal de cambio de contraseña -->
+          <li class="nav-item me-2">
+            <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#modalChangePassword">
+              Cambiar Contraseña
+            </button>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="logout.php">Cerrar Sesión</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Modal para cambio de contraseña -->
+  <div class="modal fade" id="modalChangePassword" tabindex="-1" aria-labelledby="modalChangePasswordLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalChangePasswordLabel">Cambiar Contraseña</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formChangePassword">
+            <div class="mb-3">
+              <label for="currentPassword" class="form-label">Contraseña Actual</label>
+              <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+            </div>
+            <div class="mb-3">
+              <label for="newPassword" class="form-label">Nueva Contraseña</label>
+              <input type="password" class="form-control" id="newPassword" name="newPassword" required>
+            </div>
+            <div class="mb-3">
+              <label for="confirmPassword" class="form-label">Confirmar Nueva Contraseña</label>
+              <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+            </div>
+            <div id="changePasswordMessage"></div>
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido principal -->
+  <main class="flex-grow-1">
+    <div class="container my-5">
+      <div class="card shadow">
+        <!-- Encabezado con botones "Reporte" y "Volver" -->
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h4 class="m-0">Citas para mi Oficina</h4>
+          <div>
+            <button class="btn btn-light" id="btnReporte">Reporte</button>
+            <button class="btn btn-light ms-2" id="btnVolver">Volver</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- Calendario para filtrar por día -->
+          <div class="mb-3">
+            <label for="calendarioFiltrado" class="form-label"><strong>Filtrar por día:</strong></label>
+            <input type="date" id="calendarioFiltrado" class="form-control w-auto d-inline-block">
+            <button class="btn btn-secondary btn-sm ms-2" id="btnResetCalendario">Mostrar Todo</button>
+          </div>
+          
+          <!-- Contenedor para los filtros adicionales (Reporte) -->
+          <div id="reporteContainer" class="mb-4" style="display: none;">
+            <h5>Generar Reporte</h5>
+            <div class="row g-3 align-items-center mb-3">
+              <!-- Filtro por DNI -->
+              <div class="col-auto">
+                <label for="filtroDNI" class="col-form-label">DNI:</label>
+              </div>
+              <div class="col-auto">
+                <input type="text" id="filtroDNI" class="form-control" placeholder="DNI" />
+              </div>
+              <!-- Filtro por fecha (opcional) -->
+              <div class="col-auto">
+                <label for="filtroFecha" class="col-form-label">Fecha:</label>
+              </div>
+              <div class="col-auto">
+                <input type="date" id="filtroFecha" class="form-control" />
+              </div>
+              <!-- Filtro por estado -->
+              <div class="col-auto">
+                <label for="filtroEstado" class="col-form-label">Estado:</label>
+              </div>
+              <div class="col-auto">
+                <select id="filtroEstado" class="form-select">
+                  <option value="">Pendientes (por defecto)</option>
+                  <option value="Atendido">Atendido</option>
+                  <option value="No se presentó">No se presentó</option>
+                </select>
+              </div>
+              <!-- Botones de acción -->
+              <div class="col-auto">
+                <button class="btn btn-success" id="btnFiltrar">Filtrar</button>
+                <button class="btn btn-primary" id="btnExportarExcel">Exportar Excel</button>
+                <button class="btn btn-danger" id="btnLimpiarFiltros">Limpiar</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Contenedor donde se inyectará la tabla de citas -->
+          <div id="citasContainer"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center" style="background-color: #3090a1; color: #fff; padding: 1rem;">
+    <p>&copy; 2025 - Sistema de Citas. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Bootstrap JS (incluye Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script principal -->
+  <script>
+    // Referencias generales
+    const btnReporte = document.getElementById('btnReporte');
+    const btnVolver = document.getElementById('btnVolver');
+    const reporteContainer = document.getElementById('reporteContainer');
+    const citasContainer = document.getElementById('citasContainer');
+    const calendarioFiltrado = document.getElementById('calendarioFiltrado');
+    const btnResetCalendario = document.getElementById('btnResetCalendario');
+    
+    // Variables para filtros actuales
+    let currentDNI = '';
+    let currentFecha = '';
+    let currentEstado = '';
+
+    // Mostrar/ocultar contenedor de reporte
+    btnReporte.addEventListener('click', () => {
+      const isHidden = reporteContainer.style.display === 'none';
+      reporteContainer.style.display = isHidden ? 'block' : 'none';
+      // Si se muestra el reporte, se oculta la tabla
+      citasContainer.style.display = isHidden ? 'none' : 'block';
+    });
+
+    // Botón "Volver": recarga la página para volver al estado inicial
+    btnVolver.addEventListener('click', () => {
+      window.location.href = 'panel_oficina.html';
+    });
+
+    // Referencias de filtros adicionales
+    const filtroDNI = document.getElementById('filtroDNI');
+    const filtroFecha = document.getElementById('filtroFecha');
+    const filtroEstado = document.getElementById('filtroEstado');
+    const btnFiltrar = document.getElementById('btnFiltrar');
+    const btnExportarExcel = document.getElementById('btnExportarExcel');
+    const btnLimpiarFiltros = document.getElementById('btnLimpiarFiltros');
+
+    // Función para cargar citas (con o sin filtros)
+    function cargarCitas(dni = '', fecha = '', estado = '') {
+      const params = new URLSearchParams({ dni, fecha, estado });
+      fetch(`citas_por_oficina.php?${params.toString()}`, { credentials: 'include' })
+        .then(response => response.json())
+        .then(data => {
+          // Eliminar mensaje histórico previo (si existe)
+          const oldMensajeHistorial = document.getElementById("mensajeHistorial");
+          if (oldMensajeHistorial) {
+            oldMensajeHistorial.remove();
+          }
+          
+          // Mostrar historial si se ingresó DNI
+          if (dni) {
+            let historial = '';
+            data.data.forEach(cita => {
+              if (cita.dni === dni) {
+                historial += `- Estado: ${cita.estado || 'Pendiente'}, Fecha: ${cita.fecha}, Hora: ${cita.hora}<br>`;
+              }
+            });
+            if (historial) {
+              citasContainer.insertAdjacentHTML('beforebegin', `
+                <div id="mensajeHistorial" class="alert alert-info text-center">
+                  <strong>Historial para DNI ${dni}:</strong><br>
+                  ${historial}
+                </div>
+              `);
+            } else {
+              citasContainer.insertAdjacentHTML('beforebegin', `
+                <div id="mensajeHistorial" class="alert alert-info text-center">
+                  <strong>No se encontraron registros para el DNI ${dni}.</strong>
+                </div>
+              `);
+            }
+          }
+          
+          if (data.success) {
+            if (data.data.length > 0) {
+              citasContainer.innerHTML = `
+                <table class="table table-striped table-hover table-bordered">
+                  <thead class="bg-primary text-white">
+                    <tr>
+                      <th>Nombre</th>
+                      <th>DNI</th>
+                      <th>Fecha</th>
+                      <th>Hora</th>
+                      <th>Asunto</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaCitas"></tbody>
+                </table>
+              `;
+              const tablaCitas = document.getElementById('tablaCitas');
+              // Obtener la fecha actual en formato YYYY-MM-DD
+              const todayStr = new Date().toISOString().slice(0, 10);
+              data.data.forEach(cita => {
+                let botonesAcciones = '';
+                if (cita.estado !== 'Atendido' && cita.estado !== 'No se presentó') {
+                  if (cita.fecha > todayStr) {
+                    // Si la cita es para fecha futura, se deshabilitan los botones
+                    botonesAcciones = `
+                      <button class="btn btn-success btn-sm me-2" disabled>
+                        <i class="fas fa-check"></i> Atendido
+                      </button>
+                      <button class="btn btn-danger btn-sm" disabled>
+                        <i class="fas fa-times"></i> No se presentó
+                      </button>
+                    `;
+                  } else {
+                    botonesAcciones = `
+                      <button class="btn btn-success btn-sm me-2 btnAtendido" data-id="${cita.id}">
+                        <i class="fas fa-check"></i> Atendido
+                      </button>
+                      <button class="btn btn-danger btn-sm btnNoPresento" data-id="${cita.id}">
+                        <i class="fas fa-times"></i> No se presentó
+                      </button>
+                    `;
+                  }
+                }
+                tablaCitas.innerHTML += `
+                  <tr id="fila-${cita.id}">
+                    <td>${cita.nombre}</td>
+                    <td>${cita.dni}</td>
+                    <td>${cita.fecha}</td>
+                    <td>${cita.hora}</td>
+                    <td>${cita.asunto || ''}</td>
+                    <td>${cita.estado || 'Pendiente'}</td>
+                    <td>${botonesAcciones}</td>
+                  </tr>
+                `;
+              });
+            } else {
+              citasContainer.innerHTML = `
+                <div class="alert alert-info text-center">
+                  No hay citas registradas para esta oficina.
+                </div>
+              `;
+            }
+          } else {
+            citasContainer.innerHTML = `
+              <div class="alert alert-danger text-center">
+                ${data.message}
+              </div>
+            `;
+          }
+        })
+        .catch(err => console.error(err));
+    }
+
+    // Cargar citas pendientes al iniciar (sin filtros)
+    cargarCitas();
+
+    // Filtrar citas al presionar "Filtrar"
+    btnFiltrar.addEventListener('click', () => {
+      citasContainer.style.display = 'block';
+      currentDNI = filtroDNI.value.trim();
+      currentFecha = filtroFecha.value;
+      currentEstado = filtroEstado.value;
+      cargarCitas(currentDNI, currentFecha, currentEstado);
+    });
+
+    // Exportar Excel
+    btnExportarExcel.addEventListener('click', () => {
+      currentDNI = filtroDNI.value.trim();
+      currentFecha = filtroFecha.value;
+      currentEstado = filtroEstado.value;
+      const params = new URLSearchParams({ 
+        dni: currentDNI, 
+        fecha: currentFecha, 
+        estado: currentEstado 
+      });
+      window.location.href = 'exportar_excel.php?' + params.toString();
+    });
+
+    // Limpiar filtros y recargar citas pendientes
+    btnLimpiarFiltros.addEventListener('click', () => {
+      filtroDNI.value = '';
+      filtroFecha.value = '';
+      filtroEstado.value = '';
+      currentDNI = '';
+      currentFecha = '';
+      currentEstado = '';
+      cargarCitas();
+    });
+
+    // Manejar clicks en botones "Atendido" y "No se presentó"
+    document.addEventListener("click", function(e) {
+      if (e.target.matches(".btnAtendido")) {
+        const idCita = e.target.dataset.id;
+        marcarAtendido(idCita);
+      }
+      if (e.target.matches(".btnNoPresento")) {
+        const idCita = e.target.dataset.id;
+        marcarNoPresento(idCita);
+      }
+    });
+
+    // Función para marcar como "Atendido"
+    function marcarAtendido(idCita) {
+      if (!confirm("¿Marcar esta cita como atendida?")) return;
+      fetch("actualizar_estado.php", {
+        method: "POST",
+        body: new URLSearchParams({ id: idCita, estado: "Atendido" })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          cargarCitas(currentDNI, currentFecha, currentEstado);
+        } else {
+          alert("Error: " + data.message);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Error de conexión.");
+      });
+    }
+
+    // Función para marcar como "No se presentó"
+    function marcarNoPresento(idCita) {
+      if (!confirm("¿Marcar esta cita como 'No se presentó'?")) return;
+      fetch("actualizar_estado.php", {
+        method: "POST",
+        body: new URLSearchParams({ id: idCita, estado: "No se presentó" })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          cargarCitas(currentDNI, currentFecha, currentEstado);
+        } else {
+          alert("Error: " + data.message);
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Error de conexión.");
+      });
+    }
+
+    // Evento para filtrar la tabla según el día seleccionado en el calendario (con borde rojo)
+    calendarioFiltrado.addEventListener("change", function() {
+      let fechaSeleccionada = this.value;
+      const tabla = document.querySelector("#tablaCitas");
+      if (!tabla) return;
+      let filas = tabla.querySelectorAll("tr");
+      filas.forEach(fila => {
+        let fechaCita = fila.children[2].textContent.trim();
+        if (fechaCita === fechaSeleccionada) {
+          fila.style.display = "";
+        } else {
+          fila.style.display = "none";
+        }
+      });
+    });
+
+    // Botón para resetear el filtro del calendario
+    btnResetCalendario.addEventListener("click", () => {
+      calendarioFiltrado.value = "";
+      const tabla = document.querySelector("#tablaCitas");
+      if (!tabla) return;
+      let filas = tabla.querySelectorAll("tr");
+      filas.forEach(fila => {
+        fila.style.display = "";
+      });
+    });
+
+    // --- Código para el cambio de contraseña ---
+    const formChangePassword = document.getElementById('formChangePassword');
+    const changePasswordMessage = document.getElementById('changePasswordMessage');
+
+    formChangePassword.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if(newPassword !== confirmPassword) {
+        changePasswordMessage.innerHTML = '<div class="alert alert-danger">Las nuevas contraseñas no coinciden.</div>';
+        return;
+      }
+
+      fetch('change_password.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: new URLSearchParams({
+          currentPassword: currentPassword,
+          newPassword: newPassword,
+          confirmPassword: confirmPassword
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if(data.success) {
+          changePasswordMessage.innerHTML = '<div class="alert alert-success">' + data.message + '</div>';
+          formChangePassword.reset();
+          setTimeout(() => {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalChangePassword'));
+            modal.hide();
+            changePasswordMessage.innerHTML = '';
+          }, 2000);
+        } else {
+          changePasswordMessage.innerHTML = '<div class="alert alert-danger">' + data.message + '</div>';
+        }
+      })
+      .catch(err => {
+        changePasswordMessage.innerHTML = '<div class="alert alert-danger">Error al procesar la solicitud.</div>';
+        console.error(err);
+      });
+    });
+  </script>
+</body>
+</html>

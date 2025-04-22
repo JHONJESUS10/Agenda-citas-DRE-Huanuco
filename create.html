@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registrar Cita - Sistema de Citas</title>
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Font Awesome (opcional) -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+  />
+  <!-- Tu CSS personalizado (opcional) -->
+  <link rel="stylesheet" href="style.css" />
+  <!-- Para que el footer se pegue abajo cuando el contenido es corto -->
+  <style> 
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    main {
+      flex: 1 0 auto; /* Ocupa todo el espacio disponible */
+    }
+    footer {
+      flex-shrink: 0; /* Evita que el footer suba */
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar con bg-dark y texto blanco -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="index.html">Sistema de Citas</a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNav"
+        aria-controls="navbarNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Inicio</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" aria-current="page" href="create.html">Registrar Cita</a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenido principal en <main> para que el footer se fije abajo -->
+  <main class="container my-5">
+    <h1 class="mb-4 text-dark">Registro de Cita</h1>
+    <h6 style="font-weight: 440;">
+      El objetivo principal del sistema es mejorar la organización y eficiencia en la atención al público, contribuyendo a evitar largas esperas y agilizar el proceso de atención. Al programar una cita, los usuarios pueden seleccionar la fecha y la hora en la que desean ser atendidos, lo cual les permite planificar mejor su tiempo y reducir la posibilidad de aglomeraciones en las instalaciones de la DRE Huánuco.
+
+Este sistema facilita la gestión de los trámites y garantiza una atención más personalizada y ordenada, asegurando que cada usuario reciba la asistencia necesaria de acuerdo con sus requerimientos en un entorno educativo cada vez más eficiente.
+    </h6>
+    <!-- Aquí se mostrará el mensaje de éxito o error -->
+    <div id="mensaje"></div>
+
+    <!-- Formulario -->
+    <form id="formCita" novalidate>
+      <!-- Fila 1: DNI y Nombre -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="dni" class="form-label">DNI:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              id="dni"
+              name="dni"
+              placeholder="Ingresa tu DNI"
+              required
+            />
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label for="nombre" class="form-label">Nombre:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-user"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              id="nombre"
+              name="nombre"
+              placeholder="Nombre completo"
+              required
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 2: Correo y Teléfono -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="email" class="form-label">Correo electrónico:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              placeholder="gmail.com"
+              required
+            />
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label for="telefono" class="form-label">Número de teléfono:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+            <input
+              type="tel"
+              class="form-control"
+              id="telefono"
+              name="telefono"
+              placeholder="Ingresa tu teléfono"
+            
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 3: Fecha y Hora (select con intervalos permitidos) -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="fecha" class="form-label">Fecha:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-calendar-day"></i></span>
+            <input
+              type="date"
+              class="form-control"
+              id="fecha"
+              name="fecha"
+              required
+            /> 
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label for="hora" class="form-label">Hora:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-clock"></i></span>
+            <!-- Select con opciones de 8:30-12:30 y 15:00-17:30 en intervalos de 15 minutos -->
+            <select class="form-select" id="hora" name="hora" required>
+              <option value="">Seleccione un horario</option>
+              <!-- Intervalo 1: 8:30 a 12:30 (cada 15 min) -->
+              <option value="08:30">08:30 a.m.</option>
+              <option value="09:00">09:00 a.m.</option>
+              <option value="09:30">09:30 a.m.</option>
+              <option value="10:00">10:00 a.m.</option>
+              <option value="10:30">10:30 a.m.</option>
+              <option value="11:00">11:00 a.m.</option>
+              <option value="11:30">11:30 a.m.</option>
+              <option value="12:00">12:00 p.m.</option>
+              <option value="12:30">12:30 p.m</option>
+              <!-- Intervalo 2: 15:00 a 17:30 (cada 15 min) -->
+              <option value="15:00">03:00 p.m.</option>
+              <option value="15:30">03:30 p.m.</option>
+              <option value="16:00">04:00 p.m.</option>
+              <option value="16:30">04:30 p.m.</option>
+              <option value="17:00">05:00 p.m.</option>
+              <option value="17:30">05:30 p.m.</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 4: Oficina y Asunto (opcional) -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="oficina" class="form-label">Oficina:</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-building"></i></span>
+            <select id="oficina" name="oficina" class="form-select" required>
+              <option value="">Seleccione una oficina</option>
+              <option value="ABASTECIMIENTO - OFICINA 15">ABASTECIMIENTO - OFICINA 15</option>
+              <option value="ALMACÉN-ZOTANO">ALMACÉN-ZOTANO</option>
+              <option value="ARCHIVO OFICINA 12">ARCHIVO OFICINA 12</option>
+              <option value="AUDITORIO PRINCIPAL - SEGUNDO PISO">AUDITORIO PRINCIPAL - SEGUNDO PISO</option>
+              <option value="AUDITORIO DESPACHO DIRECTORAL - OFICINA 01">AUDITORIO DESPACHO DIRECTORAL - OFICINA 01</option>
+              <option value="BIENESTAR SOCIAL - OFICINA 18">BIENESTAR SOCIAL - OFICINA 18</option>
+              <option value="CONTABILIDAD - OFICINA 17">CONTABILIDAD - OFICINA 17</option>
+              <option value="CONSTANCIA DE PAGO - OFICINA 04">CONSTANCIA DE PAGO - OFICINA 04</option>
+              <option value="DIRECCIÓN DE ASESORÍA JURÍDICA - OFICINA 21">DIRECCIÓN DE ASESORÍA JURÍDICA - OFICINA 21</option>
+              <option value="DIRECCIÓN DE GESTIÓN ADMINISTRATIVA - OFICINA 07">DIRECCIÓN DE GESTIÓN ADMINISTRATIVA - OFICINA 07</option>
+              <option value="DIRECCIÓN DE GESTIÓN INSTITUCIONAL - OFICINA 10">DIRECCIÓN DE GESTIÓN INSTITUCIONAL - OFICINA 10</option>
+              <option value="DIRECCIÓN DE GESTIÓN PEDAGÓGICA - OFICINAS 25 Y 26">DIRECCIÓN DE GESTIÓN PEDAGÓGICA - OFICINAS 25 Y 26</option>
+              <option value="DIRECCIÓN REGIONAL - OFICINA 01">DIRECCIÓN REGIONAL - OFICINA 01</option>
+              <option value="ESCALAFÓN - OFICINA 13">ESCALAFÓN - OFICINA 13</option>
+              <option value="ESTADÍSTICA - OFICINA 10">ESTADÍSTICA - OFICINA 10</option>
+              <option value="INFORMÁTICA - OFICINAS 09 Y 19">INFORMÁTICA - OFICINAS   09 Y 19</option>
+              <option value="INFRAESTRUCTURA - OFICINA 08">INFRAESTRUCTURA - OFICINA 08</option>
+              <option value="OFICINA DE CONTROL INSTITUCIONAL OFICINAS 20 Y 23">OFICINA DE CONTROL INSTITUCIONAL OFICINAS 20 Y 23</option>
+              <option value="PATRIMONIO - OFICINA 06">PATRIMONIO - OFICINA 06</option>
+              <option value="PERSONAL - OFICINA 03">PERSONAL - OFICINA 03</option>
+              <option value="PLANIFICACIÓN - OFICINA 10">PLANIFICACIÓN - OFICINA 10</option>
+              <option value="PLANILLAS - OFICINA 14">PLANILLAS - OFICINA 14</option>
+              <option value="PP 051-PTCD - ZOTANO">PP 051-PTCD - ZOTANO</option>
+              <option value="PP 068-PREVAED">PP 068-PREVAED</option>
+              <option value="PP 0147-INSTITUTOS TECNOLÓGICOS - OFICINA 25 Y 26">PP 0147-INSTITUTOS TECNOLÓGICOS - OFICINA 25 Y 26</option>
+              <option value="PP 106-CONVIVENCIA - OFICINA 25 Y 26">PP 106-CONVIVENCIA - OFICINA 25 Y 26</option>
+              <option value="PP 107-ESPECIALISTA EN SEGUIMIENTO Y MONITOREO - OFICINA 25 Y 26">PP 107-ESPECIALISTA EN SEGUIMIENTO Y MONITOREO - OFICINA 25 Y 26</option>
+              <option value="PRESUPUESTO - OFICINA 10">PRESUPUESTO - OFICINA 10</option>
+              <option value="PROYECTOS DE OFICINA 10">PROYECTOS DE OFICINA 10</option>
+              <option value="RACIONALIZACIÓN - OFICINA 10">RACIONALIZACIÓN - OFICINA 10</option>
+              <option value="RELACIONES PÚBLICAS OFICINA 02">RELACIONES PÚBLICAS OFICINA 02</option>
+              <option value="SECRETARÍA GENERAL OFICINA 05">SECRETARÍA GENERAL OFICINA 05</option>
+              <option value="SECRETARÍA TÉCNICA - OFICINA 24">SECRETARÍA TÉCNICA - OFICINA 24</option>
+              <option value="TESORERÍA OFICINA 16">TESORERÍA OFICINA 16</option>
+              <option value="TRÁMITE DOCUMENTAL">TRÁMITE DOCUMENTAL</option>
+
+              
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label for="asunto" class="form-label">Asunto (opcional):</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-edit"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              id="asunto"
+              name="asunto"
+              placeholder="Motivo de la cita"
+            />
+          </div>
+        </div>
+      </div>
+      <!-- Botón de Guardar -->
+      <div class="row">
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="fas fa-save"></i> Guardar Cita
+          </button>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <!-- Footer pegado al final (bg-dark y text-white) -->
+  <footer class="bg-personalisado text-center py-3">
+    <p>&copy; 2025 DRE Huánuco. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Archivo de JavaScript (validaciones, envío Fetch, etc.) -->
+  <script src="script.js"></script>
+  <!-- Script para establecer la fecha mínima (mañana) -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const fechaInput = document.getElementById('fecha');
+      if (fechaInput) {
+        let today = new Date();
+        today.setDate(today.getDate() + 1); // mínimo al día siguiente
+        let dd = String(today.getDate()).padStart(2, '0');
+        let mm = String(today.getMonth() + 1).padStart(2, '0');
+        let yyyy = today.getFullYear();
+        fechaInput.min = `${yyyy}-${mm}-${dd}`;
+      }
+    });
+  </script>
+</body>
+</html>
+
